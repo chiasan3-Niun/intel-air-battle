@@ -1,0 +1,27 @@
+name: Unpack publish package
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack
+        run: |
+          set -e
+          mkdir -p /tmp/pkg
+          unzip -o intel-air-battle-publish.zip -d /tmp/pkg
+          ls -la /tmp/pkg
+          if [ -f /tmp/pkg/index.html ]; then SRC=/tmp/pkg; else SRC=$(find /tmp/pkg -maxdepth 2 -name index.html -printf '%h' | head -1); fi
+          echo "SRC=$SRC"
+          cp -a "$SRC"/. .
+          rm -f intel-air-battle-publish.zip
+          ls -la
+          ls data | wc -l; ls audio | wc -l
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A -- . ':!.github'
+          git commit -m "Unpack game data and audio folders"
+          git push
